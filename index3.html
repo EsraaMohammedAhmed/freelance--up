@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelance-Up | المنظومة المتكاملة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --primary: #4318ff; --dark: #0b1437; --bg: #f4f7fe; --text: #1b254b; 
+            --gray: #a3aed0; --success: #05cd99; --danger: #ee5d50; --warning: #ffb800; 
+            --sidebar-width: 280px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+
+        /* --- Navigation --- */
+        nav { 
+            background: white; padding: 15px 5%; display: flex; justify-content: space-between; 
+            align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 2000;
+        }
+        .logo { font-size: 24px; font-weight: 700; color: var(--primary); }
+        .nav-links button { background: var(--primary); color: white; border: none; padding: 10px 25px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+
+        /* --- Landing Page --- */
+        #landing-page { padding: 80px 10%; text-align: center; }
+        .hero h1 { font-size: 42px; color: var(--dark); margin-bottom: 20px; line-height: 1.4; }
+        .hero p { font-size: 18px; color: var(--gray); max-width: 800px; margin: 0 auto 40px; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-top: 50px; }
+        .f-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); border-bottom: 4px solid var(--primary); }
+
+        /* --- Dashboard Layout --- */
+        #app-interface { display: none; } /* Hidden until login */
+        .sidebar { 
+            width: var(--sidebar-width); background: var(--dark); color: white; padding: 30px 20px; 
+            position: fixed; height: 100vh; right: 0; z-index: 1000; transition: 0.3s;
+        }
+        .sidebar h2 { font-size: 22px; text-align: center; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
+        .menu-title { font-size: 11px; text-transform: uppercase; color: #5e6990; margin: 20px 0 10px; font-weight: 700; letter-spacing: 1px; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { 
+            padding: 12px 15px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; 
+            transition: 0.3s; color: var(--gray); display: flex; align-items: center; font-size: 14px;
+        }
+        .sidebar li:hover, .sidebar li.active { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(67, 24, 255, 0.3); }
+        .sidebar li span { margin-left: 12px; font-size: 18px; }
+
+        .main-content { flex: 1; margin-right: var(--sidebar-width); padding: 40px; transition: 0.3s; width: calc(100% - var(--sidebar-width)); }
+        header { margin-bottom: 30px; }
+
+        /* --- Tabs & Cards --- */
+        .tab-content { display: none; animation: fadeIn 0.5s ease; }
+        .tab-content.active { display: block; }
+        .section-box { background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.02); margin-bottom: 30px; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border-right: 5px solid var(--primary); transition: 0.3s; }
+        .val { font-size: 26px; font-weight: 700; color: var(--dark); }
+
+        /* --- Growth Fund Banner --- */
+        .growth-fund-banner { background: linear-gradient(135deg, #4318ff, #707eff); color: white; padding: 30px; border-radius: 25px; margin-bottom: 30px; }
+
+        /* --- Chat & Notifications --- */
+        .chat-area { height: 320px; background: #f8f9fc; border-radius: 20px; padding: 20px; overflow-y: auto; margin-bottom: 15px; display: flex; flex-direction: column; }
+        .bubble { padding: 12px 18px; border-radius: 15px; margin-bottom: 10px; max-width: 80%; font-size: 14px; line-height: 1.5; }
+        .bubble.bot { background: var(--primary); color: white; align-self: flex-start; }
+        .bubble.user { background: #eaecf4; color: var(--dark); align-self: flex-end; }
+        
+        .notif-item { 
+            padding: 15px; background: #f8faff; border-right: 4px solid var(--primary); 
+            border-radius: 12px; margin-bottom: 10px; animation: slideIn 0.3s ease;
+        }
+
+        .input-box { display: flex; gap: 10px; }
+        input { flex: 1; padding: 15px; border-radius: 12px; border: 1px solid #ddd; outline: none; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+
+        /* --- Tables --- */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; color: var(--gray); padding: 15px; border-bottom: 2px solid var(--bg); }
+        td { padding: 18px 15px; border-bottom: 1px solid var(--bg); }
+        .status-badge { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; }
+        .status-danger { background: #fff5f5; color: var(--danger); }
+        .status-success { background: #f0fff4; color: var(--success); }
+
+        footer { background: white; padding: 40px; text-align: center; border-top: 1px solid #eee; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar h2, .sidebar span, .menu-title { display: none; }
+            .main-content { margin-right: 70px; width: calc(100% - 70px); }
+        }
+
+        /* --- استايل نشاط المنصات (الجديد) --- */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #e9edf7;
+            box-shadow: 0 10px 20px rgba(112, 144, 176, 0.03);
+            transition: 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(112, 144, 176, 0.08);
+        }
+
+        .platform-tag {
+            background: var(--bg);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .project-card h4 {
+            font-size: 18px;
+            color: var(--dark);
+            margin: 10px 0;
+            font-weight: 700;
+        }
+
+        .bid-status {
+            display: block;
+            margin: 10px 0;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* صندوق الملاحظات الرمادي (زي الصورة) */
+        .client-note {
+            background: #f4f7fe;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 13px;
+            color: var(--text);
+            border-right: 4px solid #cbd5e0;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .client-note strong {
+            color: var(--dark);
+        }
+
+        /* شريط التقدم */
+        .progress-container {
+            height: 6px;
+            background: #e9edf7;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+        }
+    </style>
+    
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Freelance-Up</div>
+        <div class="nav-links">
+            <button id="auth-btn" onclick="toggleAuth()">تسجيل الدخول</button>
+        </div>
+    </nav>
+
+    <div id="landing-page">
+        <section class="hero">
+            <h1>منظومة ذكية لتحويل الطلاب إلى مستقلين محترفين 🚀</h1>
+            <p>نظام (B2B SaaS) متكامل للأكاديميات التقنية لضمان نجاح الطلاب في سوق العمل من خلال أدوات الذكاء الاصطناعي والمتابعة الاستباقية.</p>
+            <button class="btn-primary" onclick="toggleAuth()" style="font-size: 18px;">ابدأ رحلة الفري لانسر الآن</button>
+        </section>
+
+        <div class="feature-grid">
+            <div class="f-card"><h3>إدارة نجاح الطلاب</h3><p>نظام يحلل الأداء ويمنع تعثر الطلاب في المنصات.</p></div>
+            <div class="f-card"><h3>صندوق النمو</h3><p>تمويل مباشر لاشتراكات المنصات للطلاب المتميزين.</p></div>
+            <div class="f-card"><h3>AI Pilot</h3><p>توليد عروض (Proposals) احترافية تقتنص المشاريع.</p></div>
+        </div>
+    </div>
+
+    <div id="app-interface" style="display: none; flex-direction: row;">
+        <div class="sidebar">
+            <h2>Freelance-Up</h2>
+            <div class="menu-title">الإدارة</div>
+            <ul>
+                <li class="active" onclick="showTab('admin-dash', this)"><span>📊</span>لوحة الإدارة</li>
+            </ul>
+            <div class="menu-title">بوابة الفري لانسر</div>
+            <ul>
+                <li onclick="showTab('student-dash', this)"><span>👤</span>ملفي الشخصي</li>
+                <li onclick="showTab('my-projects', this)"><span>📂</span>نشاط المنصات</li>
+                <li onclick="showTab('growth-fund', this)"><span>💰</span>صندوق النمو</li>
+                <li onclick="showTab('partner-chat', this)"><span>🤝</span>شريك النجاح</li>
+                <li onclick="showTab('community', this)"><span>🌐</span>مجتمع الطلاب</li>
+                <li onclick="showTab('ai-pilot', this)"><span>🚀</span>AI Pilot</li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <header><h1 id="main-title">لوحة الإدارة</h1></header>
+
+            <div id="admin-dash" class="tab-content active">
+                <div class="cards-grid">
+                    <div class="card"><h3>إجمالي الطلاب</h3><div class="val">1,240</div></div>
+                    <div class="card" style="border-right-color: var(--success)"><h3>نسبة النجاح</h3><div class="val">92%</div></div>
+                </div>
+                <div class="section-box">
+                    <h2>إرسال تنبيهات/دعم للطلاب</h2>
+                    <table>
+                        <thead><tr><th>الطالب</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>محمود أحمد</td>
+                                <td><span class="status-badge status-danger">يحتاج تدخل</span></td>
+                                <td><button class="btn-primary" onclick="sendToStudent('محمود أحمد', '⚠️ تنبيه: عرضك الأخير يحتاج لمراجعة، استخدم AI Pilot الآن.')">إرسال تنبيه</button></td>
+                            </tr>
+                            <tr>
+                                <td>سارة علي</td>
+                                <td><span class="status-badge status-success">نشط جداً</span></td>
+                                <td><button class="btn-primary" style="background:var(--success)" onclick="sendToStudent('سارة علي', '🌟 مبروك! حصلتِ على 500 نقطة إضافية في صندوق النمو لنشاطك.')">إرسال دعم</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="student-dash" class="tab-content">
+                <div class="section-box">
+                    <h2>إشعاراتي الإدارية 🔔</h2>
+                    <div id="student-notifs">
+                        <p style="color:var(--gray)" id="empty-msg">لا توجد تنبيهات جديدة من الإدارة.</p>
+                    </div>
+                </div>
+                <div class="cards-grid">
+                    <div class="card"><h3>أرباحك</h3><div class="val">$3,450</div></div>
+                    <div class="card"><h3>Health Score</h3><div class="val">98%</div></div>
+                </div>
+            </div>
+
+            <!-- <div id="my-projects" class="tab-content">
+                <div class="section-box">
+                    <h2>نشاط المنصات 📂</h2>
+                    <div class="card" style="margin-top:15px">
+                        <span class="status-badge status-success">مكتمل ✅</span>
+                        <h4>تطوير واجهة مستخدم - Upwork</h4>
+                        <p>تم استلام الدفعة النهائية بنجاح.</p>
+                    </div>
+                </div>
+            </div> -->
+
+<div id="my-projects" class="tab-content">
+            <div class="section-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+                    <h2>نشاط المنصات والمقترحات 📂</h2>
+                    <button class="btn-primary" style="padding:10px 20px">+ إضافة بربوزل جديد</button>
+                </div>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                            <span class="platform-tag">Upwork</span>
+                            <span style="color:var(--success); font-size:12px;">مقبول ✅</span>
+                        </div>
+                        <h4>تصميم متجر إلكتروني متكامل</h4>
+                        <p style="font-size:13px; color:var(--gray)">تم تسليم المرحلة الأولى (Wireframes) وجاري العمل على الواجهات.</p>
+                        <span class="bid-status" style="color:var(--primary)">قيمة العقد: $500</span>
+                        <div class="client-note">
+                            <strong>رد العميل:</strong> "عمل ممتاز يا محمود، الـ Proposal بتاعك كان أوضح واحد فيهم."
+                        </div>
+                        <div class="progress-container"><div class="progress-bar" style="width: 45%; background:var(--primary)"></div></div>
+                    </div>
+
+                    <div class="project-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                            <span class="platform-tag">Mostaql</span>
+                            <span style="color:var(--warning); font-size:12px;">بانتظار الرد ⏳</span>
+                        </div>
+                        <h4>تطوير تطبيق لإدارة المطاعم</h4>
+                        <p style="font-size:13px; color:var(--gray)">بربوزل مقدم بانتظار مراجعة العميل والمناقشة الفنية.</p>
+                        <span class="bid-status">الميزانية المقترحة: $1200</span>
+                        <div class="client-note">
+                            <strong>ملاحظة السيستم:</strong> المنافسة عالية (20 شخص قدموا قبلك).
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                            <span class="platform-tag">Freelancer.com</span>
+                            <span style="color:var(--danger); font-size:12px;">تم الرفض ❌</span>
+                        </div>
+                        <h4>برمجة لوحة تحكم Dashboard</h4>
+                        <p style="font-size:13px; color:var(--gray)">لم يتم اختيار العرض الخاص بك.</p>
+                        <div class="client-note">
+                            <strong>سبب الرفض:</strong> العميل اختار شخص بتقديم أقل سعراً وخبرة أعلى في React.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+            <div id="growth-fund" class="tab-content">
+                <div class="growth-fund-banner">
+                    <h2>صندوق النمو (Growth Fund)</h2>
+                    <p style="font-size: 24px; margin: 10px 0;">رصيدك: 2,850 نقطة</p>
+                    <p>استبدل نقاطك باشتراكات Upwork Plus أو Connects.</p>
+                </div>
+                <div class="cards-grid">
+                    <div class="card"><h4>20 Connects</h4><button class="btn-primary" style="width:100%">استبدال (1000 ن)</button></div>
+                    <div class="card"><h4>Upwork Plus</h4><button class="btn-primary" style="width:100%">استبدال (2000 ن)</button></div>
+                </div>
+            </div>
+
+            <div id="partner-chat" class="tab-content">
+                <div class="section-box">
+                    <div class="chat-area" id="partner-box"><div class="bubble bot">أهلاً! ابحث عن شريك لمشروعك (مثلاً: مطور Back-end).</div></div>
+                    <div class="input-box">
+                        <input type="text" id="partner-input" placeholder="اطلب تخصص شريكك...">
+                        <button class="btn-primary" onclick="handleChat('partner-box', 'partner-input', 'جاري البحث عن شركاء متاحين الآن...')">بحث</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="community" class="tab-content">
+                <div class="section-box">
+                    <div class="chat-area" id="comm-box"><div class="bubble user"><strong>ياسر:</strong> السلام عليكم، هل هناك تحديثات بخصوص نظام السحب؟</div></div>
+                    <div class="input-box">
+                        <input type="text" id="comm-input" placeholder="تحدث مع زملائك...">
+                        <button class="btn-primary" onclick="handleChat('comm-box', 'comm-input')">إرسال</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ai-pilot" class="tab-content">
+                <div class="section-box">
+                    <h2>AI Pilot | مُراجع العروض الذكي</h2>
+                    <div class="chat-area" id="ai-box">
+                        <div class="bubble bot">ضع وصف مشروعك هنا وسأقوم بكتابة Proposal احترافي فوراً.</div>
+                    </div>
+                    <div class="input-box">
+                        <input type="text" id="ai-input" placeholder="انسخ وصف المشروع هنا...">
+                        <button class="btn-primary" onclick="runAI()">توليد الآن</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Freelance-Up - جميع الحقوق محفوظة للأكاديمية</p>
+    </footer>
+
+    <script>
+        let loggedIn = false;
+
+        // Toggle Login/Landing
+        function toggleAuth() {
+            loggedIn = !loggedIn;
+            document.getElementById('landing-page').style.display = loggedIn ? 'none' : 'block';
+            document.getElementById('app-interface').style.display = loggedIn ? 'flex' : 'none';
+            document.getElementById('auth-btn').innerText = loggedIn ? 'تسجيل الخروج' : 'تسجيل الدخول';
+        }
+
+        // Tab System
+        function showTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.sidebar li').forEach(l => l.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) el.classList.add('active');
+            
+            const titles = {
+                'admin-dash':'لوحة الإدارة', 'student-dash':'ملفي الشخصي', 
+                'my-projects':'نشاط المنصات', 'growth-fund':'صندوق النمو', 
+                'partner-chat':'شريك النجاح', 'community':'مجتمع الطلاب', 'ai-pilot':'AI Pilot'
+            };
+            document.getElementById('main-title').innerText = titles[id] || "لوحة التحكم";
+        }
+
+        // Send Notifications (Bridge Admin -> Student)
+        function sendToStudent(name, message) {
+            const container = document.getElementById('student-notifs');
+            const emptyMsg = document.getElementById('empty-msg');
+            if(emptyMsg) emptyMsg.style.display = 'none';
+
+            const div = document.createElement('div');
+            div.className = 'notif-item';
+            div.innerHTML = `<strong>إشعار جديد:</strong> <p>${message}</p> <small>${new Date().toLocaleTimeString()}</small>`;
+            container.prepend(div);
+            
+            alert('تم إرسال التنبيه إلى ' + name);
+        }
+
+        // AI Pilot Logic
+        function runAI() {
+            const box = document.getElementById('ai-box');
+            const input = document.getElementById('ai-input');
+            if(!input.value) return;
+
+            box.innerHTML += `<div class="bubble user">${input.value}</div>`;
+            const val = input.value;
+            input.value = "";
+
+            setTimeout(() => {
+                box.innerHTML += `<div class="bubble bot">تم تحليل الطلب! إليك الـ Proposal:<br><br> "تحية طيبة، لقد قرأت طلبك بخصوص <strong>${val}</strong> وأنا مستعد لتنفيذه بخبرة تتجاوز 3 سنوات مع تقديم دعم فني مجاني..."</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 1000);
+        }
+
+        // General Chat Handler
+        function handleChat(boxId, inputId, botResponse) {
+            const box = document.getElementById(boxId);
+            const input = document.getElementById(inputId);
+            if(!input.value) return;
+
+            box.innerHTML += `<div class="bubble user">${input.value}</div>`;
+            if(botResponse) {
+                setTimeout(() => {
+                    box.innerHTML += `<div class="bubble bot">${botResponse}</div>`;
+                    box.scrollTop = box.scrollHeight;
+                }, 800);
+            }
+            input.value = "";
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
